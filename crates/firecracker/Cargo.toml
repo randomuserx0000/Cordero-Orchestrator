@@ -1,0 +1,17 @@
+[package]
+name    = "cordero-firecracker"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+cordero-hypervisor = { path = "../hypervisor" }
+tokio              = { workspace = true }
+serde              = { workspace = true }
+serde_json         = { workspace = true }
+thiserror          = { workspace = true }
+anyhow             = { workspace = true }
+async-trait        = { workspace = true }
+uuid               = { workspace = true }
+tracing            = { workspace = true }
+# HTTP/1.1 sobre Unix socket implementado manualmente con tokio::net::UnixStream
+# Sin dependencias externas adicionales — cero superficie de supply chain.

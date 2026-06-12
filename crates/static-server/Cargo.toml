@@ -1,0 +1,61 @@
+# Este software está destinado exclusivamente a investigación de seguridad autorizada
+# y operaciones defensivas. Los usuarios deben tener autorización explícita antes de
+# desplegarlo en cualquier sistema objetivo.
+
+[package]
+name        = "cordero-static-server"
+version     = "0.1.0"
+edition     = "2021"
+description = "Servidor HTTP estático minimalista para empaquetado en unikernel Firecracker"
+authors     = ["CorderoSecurity"]
+
+# El binario final se llama cordero-static para identificación inequívoca en el unikernel.
+[[bin]]
+name = "cordero-static"
+path = "src/main.rs"
+
+# ---------------------------------------------------------------------------
+# Dependencias — intencionalmente mínimas para reducir superficie de ataque
+# en supply chain. Versiones exactas (pinning completo).
+# ---------------------------------------------------------------------------
+[dependencies]
+# Runtime async — solo features estrictamente necesarios para el servidor.
+# Sin "full" para evitar código muerto en el binario musl.
+tokio = { version = "=1.38.0", features = [
+    "rt-multi-thread",
+    "net",
+    "io-util",
+    "macros",
+    "fs",
+    "signal",
+] }
+
+# HTTP/1.1 — capa de protocolo sin framework de alto nivel.
+hyper         = { version = "=1.4.1", features = ["server", "http1"] }
+hyper-util    = { version = "=0.1.6", features = ["tokio", "server-auto"] }
+http-body-util = { version = "=0.1.2" }
+
+# Detección de MIME types por extensión de archivo — sin acceso a filesystem.
+# default-features = false elimina la base de datos de tipos del sistema.
+mime_guess = { version = "=2.0.5", default-features = false }
+
+# ---------------------------------------------------------------------------
+# Dev-dependencies — solo para tests, no incluidas en el binario final
+# ---------------------------------------------------------------------------
+[dev-dependencies]
+# Directorios temporales para tests de filesystem — no incluido en binario release.
+tempfile = { version = "=3.10.1" }
+
+# ---------------------------------------------------------------------------
+# Nota sobre perfiles de compilación:
+#
+# Los perfiles de release se definen en el Cargo.toml raíz del workspace.
+# El perfil global usa opt-level=3; el override específico para este crate
+# usa opt-level="z" (mínimo tamaño) definido como:
+#
+#   [profile.release.package.cordero-static-server]
+#   opt-level = "z"
+#
+# en el workspace root. El resto de parámetros (lto, codegen-units, panic,
+# strip) se heredan del perfil release global del workspace.
+# ---------------------------------------------------------------------------

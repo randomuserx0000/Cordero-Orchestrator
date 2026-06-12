@@ -1,0 +1,33 @@
+# Este software está destinado exclusivamente a investigación de seguridad autorizada
+# y operaciones defensivas. Los usuarios deben tener autorización explícita antes de
+# desplegarlo en cualquier sistema objetivo.
+
+[package]
+name        = "cordero-packager"
+version     = "0.1.0"
+edition     = "2021"
+description = "Empaquetador de rootfs initramfs CPIO para Firecracker — genera imágenes reproducibles sin privilegios root"
+authors     = ["CorderoSecurity"]
+
+[[bin]]
+name = "cordero-packager"
+path = "src/main.rs"
+
+# ---------------------------------------------------------------------------
+# Dependencias — mínimas e intencionalmente acotadas.
+# La generación CPIO se implementa desde cero (sin dependencias).
+# Versiones exactas (pinning) para reproducibilidad de supply chain.
+# ---------------------------------------------------------------------------
+[dependencies]
+# Compresión gzip para el initramfs final.
+# Feature "zlib" usa la implementación Rust pura a través de miniz_oxide;
+# evita linkear libz del sistema para compatibilidad con musl estático.
+flate2   = { version = "=1.0.35", default-features = false, features = ["rust_backend"] }
+
+# Recorrido de directorios para empaquetar dist/.
+walkdir  = { version = "=2.5.0" }
+
+# ---------------------------------------------------------------------------
+# Perfil release: heredado del workspace (lto=true, panic=abort, strip=true).
+# Sin overrides adicionales aquí — el workspace define la política global.
+# ---------------------------------------------------------------------------

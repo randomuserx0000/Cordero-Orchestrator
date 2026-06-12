@@ -1,0 +1,44 @@
+# Este software está destinado exclusivamente a investigación de seguridad autorizada
+# y operaciones defensivas. Los usuarios deben tener autorización explícita antes de
+# desplegarlo en cualquier sistema objetivo.
+
+[package]
+name        = "cordero-proxy"
+version     = "0.1.0"
+edition     = "2021"
+description = "Edge router / reverse proxy con terminación TLS automática (ACME) para microVMs Firecracker"
+authors     = ["CorderoSecurity"]
+
+[[bin]]
+name = "cordero-proxy"
+path = "src/main.rs"
+
+# ---------------------------------------------------------------------------
+# Dependencias — versiones exactas (pinning completo) para supply chain hardening.
+# ---------------------------------------------------------------------------
+[dependencies]
+# Runtime async heredado del workspace.
+tokio      = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+tracing    = { workspace = true }
+uuid       = { workspace = true }
+
+# tracing-subscriber para formatear logs JSON a stdout.
+tracing-subscriber = { version = "=0.3.18", features = ["env-filter", "json"] }
+
+# HTTP/1.1 + HTTP/2 — capa de protocolo.
+hyper          = { version = "=1.4.1", features = ["server", "client", "http1", "http2"] }
+hyper-util     = { version = "=0.1.6", features = ["tokio", "server-auto", "client-legacy"] }
+http-body-util = { version = "=0.1.2" }
+
+# TLS via rustls — sin OpenSSL para minimizar superficie de ataque en supply chain.
+rustls       = { version = "=0.23.12", default-features = false, features = ["ring"] }
+tokio-rustls = { version = "=0.26.0" }
+
+# ACME / Let's Encrypt — gestión automática de certificados TLS.
+# Incluye HTTP-01 challenge, renovación automática y persistencia en disco.
+rustls-acme = { version = "=0.12.1", default-features = false, features = ["ring"] }
+
+# Generación de certificados self-signed para entornos dev/test sin ACME.
+rcgen = { version = "=0.13.1" }
